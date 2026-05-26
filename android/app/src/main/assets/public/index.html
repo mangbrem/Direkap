@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+      // Force fetch to be configurable and writable before any other script runs
+      // This specifically fixes "Cannot set property fetch of #<Window> which has only a getter"
+      try {
+        let currentFetch = window.fetch;
+        Object.defineProperty(window, 'fetch', {
+          configurable: true,
+          enumerable: true,
+          get() { return currentFetch; },
+          set(v) { 
+            console.log("Fetch is being overwritten by a third-party script");
+            currentFetch = v; 
+          }
+        });
+        console.log("Global fetch protection applied in HTML");
+      } catch (e) {
+        console.warn("Global fetch protection failed:", e);
+      }
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>direkapin - Biar AI yang Beresin</title>
+    <meta name="google-site-verification" content="uQujFo7To677KNKyJ94B-t1ar3bvLmBhKot8c6OHNcs" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Roboto+Mono:wght@400;700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Fredoka:wght@300..700&family=Inter:wght@300..900&family=Plus+Jakarta+Sans:wght@300..800&family=Outfit:wght@300..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="apple-touch-icon" href="/icon.svg">
+    <meta name="theme-color" content="#fbbf24">
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js')
+            .then(reg => console.log('SW registered'))
+            .catch(err => console.log('SW failed', err));
+        });
+      }
+    </script>
+    <style>
+        :root {
+            --color-bg-rgb: 253 246 227;
+            --color-bg: rgb(var(--color-bg-rgb));
+            --color-accent-rgb: 99 102 241;
+            --color-accent: rgb(var(--color-accent-rgb));
+            --color-accent-text-rgb: 255 255 255;
+            --color-accent-text: rgb(var(--color-accent-text-rgb));
+            --color-secondary-rgb: 251 191 36;
+            --color-secondary: rgb(var(--color-secondary-rgb));
+            --color-secondary-text-rgb: 26 26 26;
+            --color-secondary-text: rgb(var(--color-secondary-text-rgb));
+            --color-text-rgb: 26 26 26;
+            --color-text: rgb(var(--color-text-rgb));
+            --color-card-bg-rgb: 255 255 255;
+            --color-card-bg: rgb(var(--color-card-bg-rgb));
+            --color-border-rgb: 26 26 26;
+            --color-border: rgb(var(--color-border-rgb));
+            --color-shadow-rgb: 26 26 26;
+            --color-shadow: rgb(var(--color-shadow-rgb));
+        }
+        body {
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            
+            /* Native App Safe Areas */
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+            
+            /* Prevent native pull-refresh UI in standalone mode */
+            overscroll-behavior-y: none;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--color-accent) !important;
+            box-shadow: 0 0 0 4px rgb(var(--color-accent-rgb) / 0.2) !important;
+        }
+        .dark body {
+            background-color: var(--color-bg);
+            color: var(--color-text);
+        }
+        
+        /* Neo-Brutalism Styles */
+        .retro-card {
+            background: var(--color-card-bg);
+            border: 2px solid var(--color-border);
+            box-shadow: 3px 3px 0px 0px var(--color-shadow);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .dark .retro-card {
+            background: var(--color-card-bg);
+            border-color: var(--color-border);
+            box-shadow: 3px 3px 0px 0px var(--color-shadow);
+        }
+        
+        .retro-btn {
+            border: 2px solid var(--color-border);
+            box-shadow: 2px 2px 0px 0px var(--color-shadow);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .retro-btn:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 3px 3px 0px 0px var(--color-shadow);
+        }
+        .retro-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 0px 0px 0px 0px var(--color-shadow);
+        }
+
+        .shadow-theme {
+            box-shadow: 3px 3px 0px 0px var(--color-shadow);
+            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .shadow-theme-sm {
+            box-shadow: 2px 2px 0px 0px var(--color-shadow);
+            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .shadow-theme-lg {
+            box-shadow: 6px 6px 0px 0px var(--color-shadow);
+            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Interactive element subtle hover states */
+        .hover\:shadow-none:hover {
+            box-shadow: 0px 0px 0px 0px var(--color-shadow) !important;
+            transform: translate(3px, 3px);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: var(--color-border);
+            border-radius: 10px;
+        }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: var(--color-border);
+        }
+
+        /* Mono typography for specific data */
+        .data-mono {
+            font-family: 'Roboto Mono', monospace;
+        }
+    </style>
+  <script type="module" crossorigin src="/assets/index-CGbul1Tw.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-n26jCstk.css">
+</head>
+<body>
+    <div id="root"></div>
+</body>
+</html>

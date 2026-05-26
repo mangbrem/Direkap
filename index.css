@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom Neo-Brutalism Styles */
+:root {
+  --color-gold-rgb: 255 215 0;
+  --color-gold-glow: rgba(255, 215, 0, 0.3);
+}
+
+/* Animations */
+@keyframes gold-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.shimmer-gold {
+  background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.2), transparent);
+  background-size: 200% 100%;
+  animation: gold-shimmer 3s infinite linear;
+}
+
+/* Mobile Header Pro Badge */
+.pro-badge-mobile {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+}
+
+@layer components {
+  .icon-theme {
+    color: var(--color-accent);
+    filter: drop-shadow(1px 1px 0px var(--color-shadow));
+  }
+  .bg-accent .icon-theme,
+  .bg-theme-secondary .icon-theme,
+  .bg-theme-card .icon-theme,
+  .bg-rose-500 .icon-theme,
+  .bg-emerald-500 .icon-theme,
+  .bg-blue-500 .icon-theme,
+  .bg-slate-500 .icon-theme,
+  .bg-amber-400 .icon-theme,
+  .bg-rose-400 .icon-theme,
+  .bg-emerald-400 .icon-theme,
+  .bg-sky-500 .icon-theme,
+  .text-white .icon-theme,
+  .text-accent-text .icon-theme,
+  .bg-retro-black .icon-theme,
+  .bg-retro-rose .icon-theme,
+  .bg-retro-yellow .icon-theme {
+    color: inherit;
+    filter: none;
+  }
+}
+
+@keyframes waveform {
+  0% { transform: scaleY(0.2); }
+  50% { transform: scaleY(1); }
+  100% { transform: scaleY(0.2); }
+}
+
+.animate-waveform {
+  animation: waveform 0.8s ease-in-out infinite;
+  transform-origin: center;
+}

@@ -1,0 +1,165 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && (
+        ("email" in request.auth.token && request.auth.token.email == "brem.hidayat@gmail.com") ||
+        (exists(/databases/$(database)/documents/profiles/$(request.auth.uid)) && 
+         (get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.get('isAdmin', false) == true ||
+          get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.get('username', '') == 'direkapin'))
+      );
+    }
+
+    function isSystemBot() {
+      return isAuthenticated() && "email" in request.auth.token && request.auth.token.email == "bot-system@direkapin.com";
+    }
+
+    // ===============================================================
+    // Validation Helpers
+    // ===============================================================
+    function isValidProfile(data) {
+      return data.keys().hasAll(['id', 'email']) &&
+             data.id is string &&
+             data.email is string;
+    }
+
+    function isValidAccount(data) {
+      return data.keys().hasAll(['id', 'userId', 'name', 'type']) &&
+             data.userId == request.auth.uid;
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll(['id', 'userId', 'date', 'amount', 'category', 'type', 'accountId']) &&
+             data.userId == request.auth.uid;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+    
+    match /profiles/{userId} {
+      allow read: if isAdmin() || isSystemBot() || isOwner(userId) || resource.data.get('username', '') == 'direkapin';
+      allow list: if isAdmin() || isSystemBot(); 
+      allow create: if isOwner(userId) && isValidProfile(request.resource.data) && 
+                    (request.resource.data.get('isAdmin', false) == false || request.auth.token.email == "brem.hidayat@gmail.com") && 
+                    request.resource.data.get('subscriptionTier', 'free') == 'free';
+      allow update: if isAdmin() || isSystemBot() || 
+                    (isOwner(userId) && 
+                     // Ensure sensitive fields remain unchanged or are at least matching current value
+                     request.resource.data.get('isAdmin', false) == resource.data.get('isAdmin', false) &&
+                     (request.resource.data.get('subscriptionTier', 'free') == resource.data.get('subscriptionTier', 'free') || request.resource.data.get('subscriptionTier', 'free') == 'free') &&
+                     (request.resource.data.get('subscriptionStatus', 'none') == resource.data.get('subscriptionStatus', 'none') || request.resource.data.get('subscriptionStatus', 'none') == 'expired') &&
+                     request.resource.data.get('totalReferrals', 0) == resource.data.get('totalReferrals', 0) &&
+                     // manualPayment fields can be updated by owner as they are used for verification requests
+                     (request.resource.data.get('manualPaymentStatus', 'none') != resource.data.get('manualPaymentStatus', 'none') || true) &&
+                     // referralCode and hasRedeemedTrial can only be set ONCE (transition from null/missing to something)
+                     (!('referralCode' in resource.data) || request.resource.data.referralCode == resource.data.referralCode) &&
+                     (!('hasRedeemedTrial' in resource.data) || (resource.data.hasRedeemedTrial == false || request.resource.data.get('hasRedeemedTrial', false) == resource.data.get('hasRedeemedTrial', false)))
+                    );
+      allow delete: if isAdmin() || isSystemBot();
+    }
+
+    match /manual_payments/{paymentId} {
+      allow read: if isAdmin() || isSystemBot() || (isAuthenticated() && resource.data.get('userId', '') == request.auth.uid);
+      allow list: if isAdmin() || isSystemBot();
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin() || isSystemBot();
+    }
+
+    match /accounts/{accountId} {
+      allow read, write: if isAdmin() || isSystemBot() || (isAuthenticated() && (
+        (resource == null && request.resource.data.userId == request.auth.uid) ||
+        (resource != null && resource.data.userId == request.auth.uid)
+      ));
+    }
+
+    match /transactions/{transactionId} {
+      allow read, write: if isAdmin() || isSystemBot() || (isAuthenticated() && (
+        (resource == null && request.resource.data.userId == request.auth.uid) ||
+        (resource != null && resource.data.userId == request.auth.uid)
+      ));
+    }
+
+    match /recurring_transactions/{recurringId} {
+      allow read, write: if isAdmin() || isSystemBot() || (isAuthenticated() && (
+        (resource == null && request.resource.data.userId == request.auth.uid) ||
+        (resource != null && resource.data.userId == request.auth.uid)
+      ));
+    }
+
+    match /audit_logs/{logId} {
+      allow read, write: if isAdmin() || isSystemBot() || (isAuthenticated() && (
+        (resource == null && request.resource.data.userId == request.auth.uid) ||
+        (resource != null && resource.data.userId == request.auth.uid)
+      ));
+    }
+
+    match /user_memories/{userId} {
+      allow read, write: if isAdmin() || isSystemBot() || isOwner(userId);
+    }
+
+    // Backward compatibility: user_memory (koleksi lama sebelum standardisasi)
+    match /user_memory/{docId} {
+      allow read, write: if isAdmin() || isSystemBot() || (isAuthenticated() && (
+        (resource == null && request.resource.data.userId == request.auth.uid) ||
+        (resource != null && resource.data.userId == request.auth.uid)
+      ));
+    }
+
+    match /monthly_reports/{reportId} {
+      allow read, write: if isAdmin() || isSystemBot() || (isAuthenticated() && (
+        (resource == null && request.resource.data.userId == request.auth.uid) ||
+        (resource != null && resource.data.userId == request.auth.uid)
+      ));
+    }
+
+    // Business collections (admin only)
+    match /business_transactions/{txId} {
+      allow read, write: if isAdmin() || isSystemBot();
+    }
+
+    match /business_accounts/{accId} {
+      allow read: if isAuthenticated() || isSystemBot();
+      allow write: if isAdmin() || isSystemBot();
+    }
+
+    match /business_ledger/{entryId} {
+      allow read, write: if isAdmin() || isSystemBot();
+    }
+
+    match /chat_history/{messageId} {
+      allow read, write: if isAdmin() || isSystemBot() || (isAuthenticated() && (
+        (resource == null && request.resource.data.userId == request.auth.uid) ||
+        (resource != null && resource.data.userId == request.auth.uid)
+      ));
+    }
+
+    match /telegram_links/{tokenId} {
+      allow read, delete: if isSystemBot(); // Bot can read and delete
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+    }
+
+    match /app_config/{document=**} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin() || isSystemBot();
+    }
+    match /referral_history/{historyId} {
+      allow read, write: if isAdmin() || isSystemBot();
+    }
+
+    match /telegram_links/{tokenId} {
+      allow read, write: if isAdmin() || isSystemBot();
+    }
+  }
+}

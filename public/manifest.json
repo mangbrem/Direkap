@@ -1,0 +1,33 @@
+{
+  "name": "direkapin",
+  "short_name": "direkapin",
+  "description": "Premium Financial AI Agent - Biar AI yang Beresin",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "orientation": "portrait",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Live Chat",
+      "short_name": "Live",
+      "description": "Bicara langsung dengan AI untuk catat transaksi",
+      "url": "/?mode=live",
+      "icons": [
+        {
+          "src": "/icon.svg",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}

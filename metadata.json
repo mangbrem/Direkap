@@ -1,0 +1,8 @@
+{
+  "name": "direkapin android",
+  "description": "Asisten keuangan pintar yang otomatis mencatat dan merapikan pengeluaranmu lewat chat, suara, gambar, dan bot Telegram.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}

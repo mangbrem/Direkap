@@ -1,0 +1,202 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "User Profile",
+      "description": "Stores user profile information, settings, and subscription status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The user's unique ID (matches Firebase Auth UID)." },
+        "email": { "type": "string", "format": "email" },
+        "username": { "type": "string" },
+        "subscriptionTier": { "type": "string", "enum": ["free", "pro"] },
+        "subscriptionStatus": { "type": "string", "enum": ["active", "inactive", "expired"] },
+        "subscriptionExpiry": { "type": "string", "format": "date-time" },
+        "isAdmin": { "type": "boolean" },
+        "telegramChatId": { "type": "string", "description": "The user's Telegram chat ID for bot integration." },
+        "settings": { "type": "object" },
+        "referralCode": { "type": "string", "description": "Unique referral code for the user." },
+        "hasRedeemedTrial": { "type": "boolean", "description": "Whether the user has redeemed the trial promo code." },
+        "totalReferrals": { "type": "integer", "description": "Total number of successful referrals." },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "email"]
+    },
+    "Account": {
+      "title": "Financial Account",
+      "description": "Stores details about a user's financial account (cash, bank, etc.).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "balance": { "type": "number" },
+        "color": { "type": "string" },
+        "debtMetadata": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "name", "type"]
+    },
+    "Transaction": {
+      "title": "Financial Transaction",
+      "description": "Stores details about an individual financial transaction.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "amount": { "type": "number" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "type": { "type": "string", "enum": ["income", "expense", "transfer"] },
+        "accountId": { "type": "string" },
+        "accountName": { "type": "string" },
+        "targetAccountId": { "type": "string" },
+        "targetAccountName": { "type": "string" },
+        "recurringId": { "type": "string" }
+      },
+      "required": ["id", "userId", "date", "amount", "category", "type", "accountId"]
+    },
+    "RecurringTransaction": {
+      "title": "Recurring Transaction",
+      "description": "Stores details about a recurring financial transaction.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "description": { "type": "string" },
+        "amount": { "type": "number" },
+        "frequency": { "type": "string" },
+        "category": { "type": "string" },
+        "type": { "type": "string" },
+        "accountId": { "type": "string" },
+        "accountName": { "type": "string" },
+        "targetAccountId": { "type": "string" },
+        "targetAccountName": { "type": "string" },
+        "startDate": { "type": "string", "format": "date-time" },
+        "endDate": { "type": "string", "format": "date-time" },
+        "nextExecution": { "type": "string", "format": "date-time" },
+        "isActive": { "type": "boolean" },
+        "dayOfWeek": { "type": "integer" },
+        "dayOfMonth": { "type": "integer" },
+        "lastExecutedPeriod": { "type": "string" }
+      },
+      "required": ["id", "userId", "description", "amount", "frequency", "category", "type", "accountId"]
+    },
+    "AuditLog": {
+      "title": "Audit Log",
+      "description": "Stores system audit logs for user actions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "action": { "type": "string" },
+        "entityType": { "type": "string" },
+        "entityId": { "type": "string" },
+        "description": { "type": "string" },
+        "oldValue": { "type": "object" },
+        "newValue": { "type": "object" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "action", "entityType", "entityId"]
+    },
+    "UserMemory": {
+      "title": "User AI Memory",
+      "description": "Stores long-term AI memory data for a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "memoryData": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId"]
+    },
+    "ChatMessage": {
+      "title": "Chat Message",
+      "description": "Stores an individual chat message in history.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string" },
+        "attachment": { "type": "string" },
+        "isBackup": { "type": "boolean" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "role", "content"]
+    },
+    "TelegramLink": {
+      "title": "Telegram Link Token",
+      "description": "Temporary token to link a Telegram account to a user profile.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "expiresAt"]
+    },
+    "TelegramLogin": {
+      "title": "Telegram SSO Token",
+      "description": "Short-lived token for automated web login via Telegram.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string" },
+        "telegramUser": { "type": "object" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatId", "expiresAt"]
+    },
+    "ReferralHistory": {
+      "title": "Referral History",
+      "description": "Log of successful referrals.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "referrerId": { "type": "string" },
+        "referredUserId": { "type": "string" },
+        "promoCode": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "referrerId", "referredUserId", "promoCode"]
+    }
+  },
+  "firestore": {
+    "/profiles/{userId}": {
+      "schema": "Profile",
+      "description": "User profile document."
+    },
+    "/accounts/{accountId}": {
+      "schema": "Account",
+      "description": "Financial account document."
+    },
+    "/transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Financial transaction document."
+    },
+    "/recurring_transactions/{recurringId}": {
+      "schema": "RecurringTransaction",
+      "description": "Recurring transaction document."
+    },
+    "/audit_logs/{logId}": {
+      "schema": "AuditLog",
+      "description": "Audit log document."
+    },
+    "/user_memories/{userId}": {
+      "schema": "UserMemory",
+      "description": "User AI memory document."
+    },
+    "/chat_history/{messageId}": {
+      "schema": "ChatMessage",
+      "description": "Chat message document."
+    },
+    "/telegram_links/{tokenId}": {
+      "schema": "TelegramLink",
+      "description": "Temporary linking tokens for Telegram bot."
+    },
+    "/referral_history/{historyId}": {
+      "schema": "ReferralHistory",
+      "description": "Referral history log."
+    }
+  }
+}
